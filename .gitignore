@@ -3,6 +3,9 @@
 !.gitignore
 !.github/
 
+# Gemini folder
+.gemini/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
