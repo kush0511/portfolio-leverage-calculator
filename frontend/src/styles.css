@@ -1,0 +1,18 @@
+/* Global styles */
+:root {
+  --bg: #0b1020;
+  --card: #121a2a;
+  --text: #e5e7eb;
+}
+
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #0b1020, #0e1426 60%, #0b1020);
+  color: var(--text);
+}
+
+a { color: #60a5fa; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+

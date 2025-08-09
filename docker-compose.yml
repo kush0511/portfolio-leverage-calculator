@@ -1,0 +1,49 @@
+services:
+  ibeam:
+    image: voyz/ibeam:latest
+    container_name: ibeam
+    environment:
+      - IBEAM_TRADING_MODE=${IBKR_TRADING_MODE:-live}
+      - IBEAM_GATEWAY_DIR=/srv/clientportal.gw
+      - IBEAM_LOG_LEVEL=INFO
+      - IBEAM_REQUEST_RETRIES=1
+      - IBEAM_GATEWAY_STARTUP=15
+    ports:
+      - "5500:5000"  # Client Portal Web API
+      - "5501:5001"  # IBeam health check endpoint
+    volumes:
+      - ibeam_data:/srv/clientportal.gw
+    restart: unless-stopped
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 5
+    #   start_period: 60s
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/Dockerfile.backend
+    container_name: options-backend
+    environment:
+      - IBEAM_BASE_URL=https://host.docker.internal:5500
+      - IBEAM_TIMEOUT=30
+    depends_on:
+      - ibeam
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: options-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+volumes:
+  ibeam_data:
